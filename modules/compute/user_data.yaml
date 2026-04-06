@@ -1,0 +1,23 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - nfs-common
+
+runcmd:
+  # Crear directorio de montaje
+  - mkdir -p /mnt/fss
+
+  # Montar OCI File Storage
+#  - mount ${mount_ip}:/fss /mnt/fss
+  - mount -t nfs -o vers=3 ${mount_ip}:/fss /mnt/fss
+
+  # Persistencia en reinicio
+  - echo "${mount_ip}:/fss /mnt/fss nfs defaults 0 0" >> /etc/fstab
+
+  # Validación
+  - df -h > /tmp/fss_status.txt
+
+  # Test de escritura
+  - echo "FSS OK desde $(hostname)" > /mnt/fss/test.txt
