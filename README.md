@@ -1,33 +1,45 @@
-# 🚀 Terraform OCI File Storage Lab  
-## Despliegue de File System NFS con Instancias en Oracle Cloud Infrastructure
+
+# 🚀 Terraform OCI File Storage Lab
+## Despliegue Profesional de File System NFS en Oracle Cloud Infrastructure
 
 ---
 
 ## 📌 Descripción
 
-Este proyecto implementa una solución completa de Infrastructure as Code (IaC) en Oracle Cloud Infrastructure (OCI) utilizando Terraform.
-
-Permite desplegar una arquitectura donde múltiples instancias de cómputo acceden a un filesystem compartido (NFS) mediante File Storage Service (FSS).
+Proyecto de Infrastructure as Code (IaC) que despliega una arquitectura completa en Oracle Cloud Infrastructure (OCI) usando Terraform. 
+Permite implementar almacenamiento compartido mediante NFS (File Storage Service - FSS) accesible desde múltiples instancias.
 
 ---
 
 ## 🏗️ Arquitectura
 
+```
 Internet
    │
    ▼
-Public Subnet (VMs)
-   │
-   ▼
-Private Subnet (Mount Target)
-   │
-   ▼
-File Storage (FSS)
+┌──────────────────────────────┐
+│        Public Subnet         │
+│        (Compute VMs)         │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│        Private Subnet        │
+│        (Mount Target)        │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│     File Storage Service     │
+│            (FSS)             │
+└──────────────────────────────┘
+```
 
 ---
 
 ## 📁 Estructura del Proyecto
 
+```
 oci-fs/
 ├── main.tf
 ├── variables.tf
@@ -35,28 +47,42 @@ oci-fs/
 ├── provider.tf
 ├── versions.tf
 ├── terraform.tfvars
+│
 ├── modules/
 │   ├── network/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   │
 │   ├── compute/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   └── user_data.yaml
+│   │
 │   └── fs/
+│       ├── main.tf
+│       ├── variables.tf
+│       └── outputs.tf
+│
 ├── oci-lab.pub
 └── README.md
+```
 
 ---
 
 ## ⚙️ Componentes
 
-### Network
-- VCN
-- Subnet pública y privada
-- Reglas: SSH, HTTP, NFS
+### 🔹 Network
+- VCN y subnets (pública/privada)
+- Security Lists (SSH, HTTP, NFS)
 
-### Compute
+### 🔹 Compute
 - VM.Standard.E4.Flex
 - Cloud-init
 - Montaje automático NFS
 
-### File Storage
+### 🔹 File Storage
 - File System
 - Mount Target
 - Export NFS
@@ -84,7 +110,7 @@ ssh -i <key> ubuntu@<ip>
 df -h | grep fss
 
 4. Crear archivo:
-echo "test" > /mnt/fss/test.txt
+echo "test desde $(hostname)" > /mnt/fss/test.txt
 
 5. Validar desde otra VM:
 cat /mnt/fss/test.txt
@@ -99,19 +125,16 @@ df -h | grep fss
 
 ## 🧪 Troubleshooting
 
-Error timeout:
-telnet <mount_ip> 2049
-
-Error permisos:
-revisar export_options
+- Timeout → revisar puertos NFS
+- Permisos → revisar export_options
 
 ---
 
-## 📈 Mejoras
+## 📈 Mejores Prácticas
 
-- NSG
-- IAM
-- Autoscaling
+- Uso de NSG
+- Restricción de CIDR
+- IAM dinámico
 - Logging
 
 ---
@@ -124,6 +147,6 @@ terraform, oci, nfs, devops
 
 ## ✅ Validación Final
 
-- Arquitectura funcional
-- NFS operativo
-- Persistencia validada
+✔ Arquitectura correcta  
+✔ NFS funcional  
+✔ Persistencia validada  
